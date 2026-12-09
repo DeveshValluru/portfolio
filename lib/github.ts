@@ -53,18 +53,3 @@ export async function fetchPublicRepos(username: string): Promise<Repo[]> {
     return [];
   }
 }
-
-export const languageColors: Record<string, string> = {
-  Python: "bg-yellow-400",
-  JavaScript: "bg-yellow-300",
-  TypeScript: "bg-blue-400",
-  "Jupyter Notebook": "bg-orange-400",
-  HTML: "bg-orange-500",
-  CSS: "bg-blue-500",
-  C: "bg-gray-400",
-  "C++": "bg-pink-400",
-  Java: "bg-red-400",
-  Shell: "bg-green-500",
-  Go: "bg-cyan-400",
-  Rust: "bg-orange-600"
-};

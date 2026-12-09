@@ -11,8 +11,10 @@ export type Project = {
   tagline: string;
   highlights: string[];
   stack: string[];
-  accent: "indigo" | "violet" | "fuchsia" | "cyan";
   category: ProjectCategoryId;
+  /** Headline number for the card front, taken from the tagline/highlights. */
+  metric: string;
+  metricLabel: string;
   links?: { label: string; href: string }[];
 };
 
@@ -33,7 +35,7 @@ export const projectCategories: ProjectCategory[] = [
     id: "gpu",
     title: "GPU / Systems Performance",
     description:
-      "Hand-written CUDA kernels focused on the memory-bound ops that dominate transformer inference."
+      "LLM serving stacks, measured vLLM tuning, and hand-written CUDA kernels for the memory-bound ops that dominate transformer inference."
   },
   {
     id: "genai",
@@ -63,7 +65,8 @@ export const featuredProjects: Project[] = [
       "Web UI + API with live SSE progress streams, background jobs, a citation graph, and a prompt-injection guard red-teamed on 105 attacks; evaluated against 5 real survey papers (1.8× precision over the raw candidate pool)."
     ],
     stack: ["Python", "LangGraph", "FastAPI", "BM25", "Cross-encoder", "SSE"],
-    accent: "violet",
+    metric: "0.31 → 0.93",
+    metricLabel: "correctness after claim-checking",
     category: "agentic",
     links: [
       { label: "GitHub", href: "https://github.com/DeveshValluru/arxiv-research-agent" }
@@ -89,7 +92,8 @@ export const featuredProjects: Project[] = [
       "Docker",
       "Cloud Run"
     ],
-    accent: "cyan",
+    metric: "7-step",
+    metricLabel: "agent loop, human approval before any fix",
     category: "agentic",
     links: [
       { label: "GitHub", href: "https://github.com/DeveshValluru/lossless" }
@@ -107,7 +111,8 @@ export const featuredProjects: Project[] = [
       "Deployed fault-tolerant execution on ASU Sol Gaudi-2 HPUs via per-instance JSONL checkpointing, SLURM sharding, and a <think>-aware JSON parser for reliable distributed inference."
     ],
     stack: ["Python", "Llama-3.3-70B", "Qwen3-32B", "vLLM", "SLURM"],
-    accent: "violet",
+    metric: "6 agents",
+    metricLabel: "beat Llama-3.3-70B on SCIMON & IdeaBench",
     category: "agentic",
     links: [
       { label: "GitHub", href: "https://github.com/DeveshValluru/Phase_2_multiagent" }
@@ -125,7 +130,8 @@ export const featuredProjects: Project[] = [
       "Built for the Band of Agents Hackathon (Track 3 — Regulated & High-Stakes Workflows); the entire message history — analysis, challenges, defenses, verdict — is the compliance artifact."
     ],
     stack: ["Python", "Gemini 2.5", "Google ADK", "Band Protocol"],
-    accent: "cyan",
+    metric: "7 agents",
+    metricLabel: "self-routing, no central orchestrator",
     category: "agentic",
     links: [
       { label: "GitHub", href: "https://github.com/DeveshValluru/greenlight-ai" }
@@ -143,7 +149,8 @@ export const featuredProjects: Project[] = [
       "Served through a FastAPI backend with a Gradio frontend; every generation is retrievable by ID for downstream review or A/B evaluation."
     ],
     stack: ["Python", "FastAPI", "Gradio", "MongoDB Atlas", "OpenAI API"],
-    accent: "violet",
+    metric: "0 frameworks",
+    metricLabel: "multi-agent from plain LLM calls",
     category: "agentic",
     links: [
       { label: "GitHub", href: "https://github.com/DeveshValluru/MultiAgentSystem" }
@@ -163,7 +170,8 @@ export const featuredProjects: Project[] = [
       "Methodology-first: a 'what didn't work' table that's as valuable as the wins, with latency-throughput Pareto frontiers and per-RPS saturation charts generated from the run data."
     ],
     stack: ["Python", "vLLM", "H100", "Modal", "Qwen 2.5-14B", "AWQ INT4"],
-    accent: "fuchsia",
+    metric: "+19% / −42%",
+    metricLabel: "throughput / latency vs baseline",
     category: "gpu",
     links: [
       { label: "GitHub", href: "https://github.com/DeveshValluru/vllm-h100-optimization" }
@@ -181,10 +189,30 @@ export const featuredProjects: Project[] = [
       "Companion study to the H100 run — same methodology, consumer hardware — the pair shows how vLLM optimization choices move as you scale from 1.5B/laptop to 14B/datacenter."
     ],
     stack: ["Python", "vLLM 0.24", "Qwen 2.5-1.5B", "AWQ", "WSL2", "RTX 4060"],
-    accent: "fuchsia",
+    metric: "30×",
+    metricLabel: "39 → 1188 tok/s on 8 GB VRAM",
     category: "gpu",
     links: [
       { label: "GitHub", href: "https://github.com/DeveshValluru/vllm-optimization-progression" }
+    ]
+  },
+  {
+    slug: "llm-gateway-pro",
+    title: "LLM Gateway Pro · Multi-LoRA Serving Stack",
+    period: "2026",
+    tagline:
+      "One Qwen 2.5 base model hot-swaps between three LoRA personalities per request, behind an authenticated, rate-limited, OpenAI-compatible gateway with Prometheus + Grafana observability.",
+    highlights: [
+      "Served three QLoRA adapters (trained with Unsloth) from a single vLLM worker; callers pick a personality via the `model` field, exactly like choosing a model from a provider API.",
+      "Built a FastAPI gateway implementing the OpenAI chat/completions schema: API-key auth, per-user per-model access, rolling-window rate limits, SSE streaming passthrough, and token usage logged to SQLite.",
+      "Provisioned a Grafana dashboard from JSON in the repo (request rate, p95 latency, error %, tokens per user); gateway, UI, Prometheus and Grafana run from one docker-compose file."
+    ],
+    stack: ["Python", "vLLM", "LoRA", "FastAPI", "Prometheus", "Grafana", "Docker"],
+    metric: "3 LoRAs",
+    metricLabel: "hot-swapped on one base model",
+    category: "gpu",
+    links: [
+      { label: "GitHub", href: "https://github.com/DeveshValluru/llm-gateway-pro" }
     ]
   },
   {
@@ -199,7 +227,8 @@ export const featuredProjects: Project[] = [
       "Single-head FP32 reference implementation focused on the memory-hierarchy insight — HBM traffic dominates attention latency, and tiling + online softmax is the fix."
     ],
     stack: ["CUDA", "C++", "PyTorch bindings"],
-    accent: "fuchsia",
+    metric: "2.05×",
+    metricLabel: "over a naive baseline, RTX 4060",
     category: "gpu",
     links: [
       { label: "GitHub", href: "https://github.com/DeveshValluru/cuda-flashattention-forward" }
@@ -217,7 +246,8 @@ export const featuredProjects: Project[] = [
       "Targets the exact normalization pattern used in LLaMA-2/3, Mistral, Qwen, and DeepSeek — a memory-bound op where kernel fusion is the highest-leverage inference-time win."
     ],
     stack: ["CUDA", "C++"],
-    accent: "fuchsia",
+    metric: "~1.4×",
+    metricLabel: "wall-clock, ~50% less HBM traffic",
     category: "gpu",
     links: [
       { label: "GitHub", href: "https://github.com/DeveshValluru/cuda-fused-rmsnorm" }
@@ -237,7 +267,8 @@ export const featuredProjects: Project[] = [
       "Designed a single-process service that hot-swaps adapters per request via pipeline.set_adapters() — ~3 GB inference VRAM, ~5 sec/image — and shipped it as a one-command Docker container."
     ],
     stack: ["Python", "PyTorch", "Diffusers", "PEFT", "FastAPI", "Gradio", "Docker"],
-    accent: "indigo",
+    metric: "$0",
+    metricLabel: "cloud cost, one 8 GB GPU",
     category: "genai",
     links: [
       { label: "GitHub", href: "https://github.com/DeveshValluru/Lora-image-stylizer" }
@@ -255,7 +286,8 @@ export const featuredProjects: Project[] = [
       "Single self-contained container reads /input/tasks.json and writes /output/results.json; built for the AMD Developer Hackathon (ACT II · Track 2 — Video Captioning)."
     ],
     stack: ["Python", "Gemma-4-31B", "Docker", "AMD ROCm"],
-    accent: "indigo",
+    metric: "4 voices",
+    metricLabel: "every line fact-checked against frames",
     category: "genai",
     links: [
       { label: "GitHub", href: "https://github.com/DeveshValluru/GemmaCaption" }
@@ -275,37 +307,8 @@ export const featuredProjects: Project[] = [
       "Compared GPT-4o mini and Gemini 1.5 Flash across domains; surfaced systematic failure modes on joins spanning 3+ tables with ambiguous foreign keys."
     ],
     stack: ["Python", "PostgreSQL", "GPT-4o mini", "Gemini 1.5 Flash"],
-    accent: "fuchsia",
+    metric: "~35%",
+    metricLabel: "accuracy drop on real relational data",
     category: "eval"
   }
 ];
-
-export const accentMap: Record<
-  Project["accent"],
-  { glow: string; text: string; ring: string; dot: string }
-> = {
-  indigo: {
-    glow: "from-indigo-500/30 to-indigo-500/0",
-    text: "text-indigo-300",
-    ring: "group-hover:ring-indigo-400/40",
-    dot: "bg-indigo-400"
-  },
-  violet: {
-    glow: "from-violet-500/30 to-violet-500/0",
-    text: "text-violet-300",
-    ring: "group-hover:ring-violet-400/40",
-    dot: "bg-violet-400"
-  },
-  fuchsia: {
-    glow: "from-fuchsia-500/30 to-fuchsia-500/0",
-    text: "text-fuchsia-300",
-    ring: "group-hover:ring-fuchsia-400/40",
-    dot: "bg-fuchsia-400"
-  },
-  cyan: {
-    glow: "from-cyan-500/30 to-cyan-500/0",
-    text: "text-cyan-300",
-    ring: "group-hover:ring-cyan-400/40",
-    dot: "bg-cyan-400"
-  }
-};

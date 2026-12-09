@@ -1,59 +1,81 @@
 import type { Config } from "tailwindcss";
 
+/**
+ * Design tokens. See DESIGN.md for the rationale and usage rules.
+ * Colors are CSS variables (space-separated RGB) defined in app/globals.css,
+ * so Tailwind's opacity modifiers (`bg-ink/5`) keep working.
+ *
+ * lib/ holds content data only (no class names), so it is not scanned.
+ */
+const token = (name: string) => `rgb(var(--${name}) / <alpha-value>)`;
+
 const config: Config = {
-  content: [
-    "./app/**/*.{ts,tsx}",
-    "./components/**/*.{ts,tsx}",
-    "./lib/**/*.{ts,tsx}"
-  ],
+  content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}"],
   theme: {
     extend: {
       fontFamily: {
         sans: ["var(--font-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
-        mono: ["var(--font-mono)", "ui-monospace", "SFMono-Regular", "monospace"]
+        mono: ["var(--font-mono)", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
+        display: ["var(--font-display)", "var(--font-sans)", "system-ui", "sans-serif"],
+        hand: ["var(--font-hand)", "cursive"],
+        sign: ["var(--font-sign)", "cursive"],
+        pixel: ["var(--font-pixel)", "monospace"]
       },
       colors: {
+        canvas: token("canvas"),
+        surface: token("surface"),
+        subtle: token("subtle"),
+        line: {
+          DEFAULT: token("line"),
+          strong: token("line-strong")
+        },
         ink: {
-          50: "#f8fafc",
-          100: "#e2e8f0",
-          200: "#cbd5e1",
-          300: "#94a3b8",
-          400: "#64748b",
-          500: "#475569",
-          600: "#334155",
-          700: "#1e293b",
-          800: "#0f172a",
-          900: "#020617"
+          DEFAULT: token("ink"),
+          2: token("ink-2"),
+          3: token("ink-3"),
+          4: token("ink-4")
+        },
+        signal: {
+          DEFAULT: token("signal"),
+          strong: token("signal-strong"),
+          mark: token("signal-mark"),
+          wash: token("signal-wash")
         }
+      },
+      fontSize: {
+        // [size, { lineHeight, letterSpacing }]
+        display: ["clamp(3.25rem, 8.5vw, 7rem)", { lineHeight: "0.92", letterSpacing: "-0.035em" }],
+        h2: ["clamp(2rem, 1.2rem + 2.6vw, 3.25rem)", { lineHeight: "1.04", letterSpacing: "-0.028em" }],
+        h3: ["1.5rem", { lineHeight: "1.25", letterSpacing: "-0.015em" }],
+        lead: ["1.25rem", { lineHeight: "1.5", letterSpacing: "-0.01em" }],
+        body: ["1rem", { lineHeight: "1.65" }],
+        "body-lg": ["1.0625rem", { lineHeight: "1.7" }],
+        small: ["0.875rem", { lineHeight: "1.5" }],
+        "mono-sm": ["0.8125rem", { lineHeight: "1.45" }],
+        "mono-xs": ["0.75rem", { lineHeight: "1.4" }]
+      },
+      maxWidth: {
+        page: "72rem",
+        prose: "68ch"
+      },
+      borderRadius: {
+        sm: "4px",
+        DEFAULT: "12px",
+        lg: "18px",
+        xl: "24px"
+      },
+      transitionTimingFunction: {
+        out: "cubic-bezier(0.23, 1, 0.32, 1)"
+      },
+      transitionDuration: {
+        fast: "150ms",
+        base: "200ms"
       },
       keyframes: {
-        "fade-in-up": {
-          "0%": { opacity: "0", transform: "translateY(20px)" },
+        rise: {
+          "0%": { opacity: "0", transform: "translateY(8px)" },
           "100%": { opacity: "1", transform: "translateY(0)" }
-        },
-        "float": {
-          "0%, 100%": { transform: "translateY(0px)" },
-          "50%": { transform: "translateY(-12px)" }
-        },
-        "shimmer": {
-          "0%": { backgroundPosition: "-200% 0" },
-          "100%": { backgroundPosition: "200% 0" }
-        },
-        "blob": {
-          "0%, 100%": { transform: "translate(0px, 0px) scale(1)" },
-          "33%": { transform: "translate(30px, -50px) scale(1.1)" },
-          "66%": { transform: "translate(-20px, 20px) scale(0.9)" }
         }
-      },
-      animation: {
-        "fade-in-up": "fade-in-up 0.8s ease-out forwards",
-        "float": "float 6s ease-in-out infinite",
-        "shimmer": "shimmer 3s linear infinite",
-        "blob": "blob 18s ease-in-out infinite"
-      },
-      backgroundImage: {
-        "grid-fade": "linear-gradient(180deg, transparent, rgba(2,6,23,0.95))",
-        "glow-indigo": "radial-gradient(600px circle at 50% 0%, rgba(99,102,241,0.18), transparent 70%)"
       }
     }
   },

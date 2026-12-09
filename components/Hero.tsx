@@ -1,214 +1,105 @@
-"use client";
-
 import Image from "next/image";
-import { motion } from "framer-motion";
-import { ArrowRight, Github, Linkedin, MapPin, Sparkles, Cpu } from "lucide-react";
+import type { CSSProperties } from "react";
+import { ArrowDown, Github, Linkedin } from "lucide-react";
 import { profile } from "@/lib/profile";
+import { mergedPRCount } from "@/lib/opensource";
+import { featuredProjects } from "@/lib/projects";
+import DesertScene from "./DesertScene";
+import Handheld, { type HandheldItem } from "./Handheld";
 
-const fadeUp = {
-  hidden: { opacity: 0, y: 24 },
-  show: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.6, delay: i * 0.08, ease: "easeOut" }
-  })
-};
+/** Stagger index for the one-time CSS load sequence (.rise in globals.css). */
+const step = (i: number) => ({ "--i": i }) as CSSProperties;
+
+// Short LCD labels: the part of each title before " · ", uppercased, max 14 chars.
+const handheldItems: HandheldItem[] = featuredProjects.map((p) => ({
+  slug: p.slug,
+  short: p.title.split(" · ")[0].replace(/\(.*\)/, "").trim().toUpperCase().slice(0, 14),
+  metric: p.metric,
+  label: p.metricLabel
+}));
 
 export default function Hero() {
+  const [first, ...rest] = profile.name.split(" ");
+
   return (
-    <section id="top" className="relative overflow-hidden">
-      {/* Glow blobs */}
-      <div
-        className="blob -left-32 top-10 h-[420px] w-[420px] bg-indigo-600 animate-blob"
-        aria-hidden
-      />
-      <div
-        className="blob -right-32 top-40 h-[480px] w-[480px] bg-violet-600 animate-blob"
-        style={{ animationDelay: "4s" }}
-        aria-hidden
-      />
-      <div
-        className="blob left-1/2 top-[60%] h-[380px] w-[380px] -translate-x-1/2 bg-fuchsia-600 animate-blob"
-        style={{ animationDelay: "8s" }}
-        aria-hidden
-      />
+    <section
+      id="top"
+      className="relative overflow-hidden bg-[linear-gradient(180deg,rgb(var(--sky-1)),rgb(var(--canvas))_78%)]"
+    >
+      <div className="page-x relative z-10 grid items-center gap-12 pb-56 pt-28 sm:pb-64 md:pt-36 lg:grid-cols-[1.15fr_1fr] lg:pb-72">
+        <div className="min-w-0">
+          <p className="rise chip mb-7 w-fit gap-2 shadow-[3px_3px_0_rgb(var(--shadow))]" style={step(0)}>
+            <span className="status-dot" aria-hidden />
+            New Grad 2026 · open to ML / AI Engineer roles · OPT ready
+          </p>
 
-      <div className="section-pad relative z-10 flex min-h-[92vh] flex-col justify-center pt-32">
-        <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-16">
-          <div className="order-2 min-w-0 lg:order-1">
-        <motion.div
-          custom={0}
-          initial="hidden"
-          animate="show"
-          variants={fadeUp}
-          className="mb-6"
-        >
-          <span className="chip">
-            <Sparkles className="h-3.5 w-3.5 text-indigo-300" />
-            {profile.availability}
-          </span>
-        </motion.div>
+          <h1 className="rise" style={step(1)}>
+            <span className="sticker inline-block -rotate-2 rounded-[18px_18px_18px_4px] bg-[rgb(var(--sign-bg))] px-6 pb-4 pt-3">
+              <span className="block font-display text-[0.75rem] font-semibold uppercase tracking-[0.2em] text-signal [[data-mode=play]_&]:font-pixel [[data-mode=play]_&]:text-[0.5rem] [[data-mode=play]_&]:tracking-normal">
+                <span className="not-play">Est. Tempe AZ · New Grad 2026</span>
+                <span className="only-play">Player 1 · Lv New Grad</span>
+              </span>
+              <span className="sign-name block text-[clamp(3rem,7vw,4.75rem)]">{first}</span>
+            </span>
+            <span className="mt-3 block font-display text-[clamp(2.75rem,6.5vw,4.5rem)] font-bold leading-none text-ink [[data-mode=play]_&]:[text-shadow:4px_4px_0_rgb(var(--sun))]">
+              {rest.join(" ")}
+            </span>
+          </h1>
 
-        <motion.h1
-          custom={1}
-          initial="hidden"
-          animate="show"
-          variants={fadeUp}
-          className="text-5xl font-bold leading-[1.05] tracking-tight md:text-7xl lg:text-8xl"
-        >
-          <span className="text-gradient">{profile.name.split(" ")[0]}</span>
-          <br />
-          <span className="text-gradient-accent">{profile.name.split(" ").slice(1).join(" ")}</span>
-        </motion.h1>
+          <p className="rise t-note mt-4" style={step(2)}>
+            <span className="only-day">builds LLM systems that know when they&apos;re wrong</span>
+            <span className="only-night">Insert coin · LLM systems that know when they&apos;re wrong</span>
+            <span className="only-play blink">Press A to open a project</span>
+          </p>
 
-        <motion.p
-          custom={2}
-          initial="hidden"
-          animate="show"
-          variants={fadeUp}
-          className="mt-6 max-w-2xl text-lg text-ink-200 md:text-xl"
-        >
-          {profile.tagline}
-        </motion.p>
+          <p className="rise mt-4 max-w-[46ch] text-body-lg text-ink-2" style={step(3)}>
+            ML engineer, MS CS at ASU (4.0 GPA). I build agents that cite their sources, tune vLLM on
+            real GPUs, and have {mergedPRCount} merged PRs in vLLM&apos;s Semantic Router.
+          </p>
 
-        <motion.p
-          custom={3}
-          initial="hidden"
-          animate="show"
-          variants={fadeUp}
-          className="mt-4 max-w-2xl text-base leading-relaxed text-ink-300 md:text-lg"
-        >
-          {profile.intro}
-        </motion.p>
-
-        <motion.div
-          custom={4}
-          initial="hidden"
-          animate="show"
-          variants={fadeUp}
-          className="mt-8 flex flex-wrap items-center gap-3"
-        >
-          <a href="#projects" className="btn-primary">
-            View my work
-            <ArrowRight className="h-4 w-4" />
-          </a>
-          <a href="#contact" className="btn-ghost">
-            Get in touch
-          </a>
-          <a
-            href={profile.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-ghost"
-          >
-            <Github className="h-4 w-4" />
-            GitHub
-          </a>
-          <a
-            href={profile.linkedin}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-ghost"
-          >
-            <Linkedin className="h-4 w-4" />
-            LinkedIn
-          </a>
-        </motion.div>
-
-        <motion.div
-          custom={5}
-          initial="hidden"
-          animate="show"
-          variants={fadeUp}
-          className="mt-10 flex flex-wrap items-center gap-4 text-sm text-ink-400"
-        >
-          <span className="flex items-center gap-1.5">
-            <MapPin className="h-3.5 w-3.5" />
-            {profile.location}
-          </span>
-          <span className="h-1 w-1 rounded-full bg-ink-500" />
-          <a
-            href={`mailto:${profile.email}`}
-            className="transition-colors hover:text-indigo-300"
-          >
-            {profile.email}
-          </a>
-        </motion.div>
+          <div className="rise mt-8 flex flex-wrap items-center gap-3" style={step(4)}>
+            <a href="#work" className="btn-primary group">
+              <span className="not-play">See my work</span>
+              <span className="only-play">Start ▶</span>
+              <ArrowDown className="h-4 w-4 transition-transform duration-base group-hover:translate-y-0.5 [[data-mode=play]_&]:hidden" strokeWidth={2.25} />
+            </a>
+            <a href={profile.github} target="_blank" rel="noopener noreferrer" className="btn-secondary">
+              <Github className="h-4 w-4" strokeWidth={2} />
+              GitHub
+            </a>
+            <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="btn-secondary">
+              <Linkedin className="h-4 w-4" strokeWidth={2} />
+              LinkedIn
+            </a>
           </div>
-
-          {/* Avatar */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.85, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ duration: 0.9, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-            className="order-1 justify-self-center lg:order-2 lg:justify-self-end"
-          >
-            <div className="relative">
-              {/* Glow halo */}
-              <div
-                aria-hidden
-                className="absolute -inset-6 rounded-full bg-gradient-to-br from-indigo-500/40 via-violet-500/40 to-fuchsia-500/30 opacity-70 blur-3xl"
-              />
-              {/* Soft inner ring */}
-              <div
-                aria-hidden
-                className="absolute inset-0 rounded-full bg-gradient-to-br from-indigo-400/30 to-violet-400/30 blur-md"
-              />
-              {/* Photo */}
-              <div className="relative h-56 w-56 overflow-hidden rounded-full border-2 border-white/15 shadow-[0_20px_60px_-10px_rgba(99,102,241,0.45)] ring-1 ring-white/10 md:h-72 md:w-72">
-                <Image
-                  src="/devesh.jpg"
-                  alt={`${profile.name} — portrait`}
-                  fill
-                  sizes="(max-width: 768px) 224px, 288px"
-                  priority
-                  className="object-cover"
-                />
-              </div>
-            </div>
-          </motion.div>
         </div>
 
-        {/* Stats strip */}
-        <motion.div
-          custom={6}
-          initial="hidden"
-          animate="show"
-          variants={fadeUp}
-          className="mt-12 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4"
-        >
-          {profile.stats.map((s) => (
-            <div
-              key={s.label}
-              className="glass glass-hover px-4 py-3"
-            >
-              <div className="text-[10px] font-medium uppercase tracking-[0.15em] text-ink-400">
-                {s.label}
+        {/* Right column: a polaroid by day and night, the handheld in play mode. */}
+        <div className="rise min-w-0 justify-self-center" style={step(2)}>
+          <figure className="not-play">
+            <div className="sticker relative w-[min(280px,72vw)] rotate-3 bg-white p-3 pb-12 [[data-mode=night]_&]:bg-[#0F1A30]">
+              <div className="relative aspect-[4/5] overflow-hidden border-[1.5px] border-[#1F2433]">
+                <Image
+                  src="/devesh.jpg"
+                  alt={`${profile.name} at the Grand Canyon`}
+                  fill
+                  sizes="280px"
+                  priority
+                  className="object-cover object-[60%_60%] [[data-mode=night]_&]:brightness-[.85] [[data-mode=night]_&]:saturate-[.8]"
+                />
               </div>
-              <div className="mt-1 text-base font-semibold text-white">
-                {s.value}
-              </div>
+              <figcaption className="absolute inset-x-0 bottom-2.5 text-center font-hand text-[1.45rem] text-[#26304D] [[data-mode=night]_&]:text-[#FBEFD9]">
+                hi from the Grand Canyon!
+              </figcaption>
             </div>
-          ))}
-        </motion.div>
-
-        {/* Currently learning */}
-        <motion.div
-          custom={7}
-          initial="hidden"
-          animate="show"
-          variants={fadeUp}
-          className="mt-5 flex items-start gap-3 rounded-2xl border border-cyan-400/20 bg-cyan-400/[0.03] p-4 backdrop-blur-md"
-        >
-          <span className="mt-0.5 grid h-8 w-8 flex-shrink-0 place-items-center rounded-lg border border-cyan-400/20 bg-cyan-400/10">
-            <Cpu className="h-4 w-4 text-cyan-300" />
-          </span>
-          <div className="text-sm leading-relaxed">
-            <span className="font-medium text-cyan-300">Currently learning:</span>{" "}
-            <span className="text-ink-200">{profile.currentlyLearning}</span>
+          </figure>
+          <div className="only-play">
+            <Handheld items={handheldItems} />
           </div>
-        </motion.div>
+        </div>
       </div>
+
+      <DesertScene />
     </section>
   );
 }

@@ -1,6 +1,18 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { Fredoka, Nunito, Caveat, Pacifico, Press_Start_2P, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { profile } from "@/lib/profile";
+
+const display = Fredoka({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-display", display: "swap" });
+const sans = Nunito({ subsets: ["latin"], weight: ["400", "600", "700"], variable: "--font-sans", display: "swap" });
+const mono = JetBrains_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-mono", display: "swap" });
+// Accent faces: small, decorative, never needed for first paint.
+const hand = Caveat({ subsets: ["latin"], weight: "600", variable: "--font-hand", display: "swap", preload: false });
+const sign = Pacifico({ subsets: ["latin"], weight: "400", variable: "--font-sign", display: "swap", preload: false });
+const pixel = Press_Start_2P({ subsets: ["latin"], weight: "400", variable: "--font-pixel", display: "swap", preload: false });
+
+/** Runs before paint: saved mode, else the device's dark setting, else day. */
+const modeScript = `try{var m=localStorage.getItem("mode");if(m!=="day"&&m!=="night"&&m!=="play")m=matchMedia("(prefers-color-scheme: dark)").matches?"night":"day";document.documentElement.dataset.mode=m}catch(e){}`;
 
 export const metadata: Metadata = {
   title: `${profile.name} - ${profile.tagline}`,
@@ -32,28 +44,29 @@ export const metadata: Metadata = {
   }
 };
 
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#FBF3E6" },
+    { media: "(prefers-color-scheme: dark)", color: "#121A33" }
+  ]
+};
+
 export default function RootLayout({
   children
 }: {
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="dark" style={{ backgroundColor: "#020617" }}>
+    <html
+      lang="en"
+      data-mode="day"
+      suppressHydrationWarning
+      className={`${display.variable} ${sans.variable} ${mono.variable} ${hand.variable} ${sign.variable} ${pixel.variable}`}
+    >
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
-          rel="stylesheet"
-        />
+        <script dangerouslySetInnerHTML={{ __html: modeScript }} />
       </head>
-      <body
-        className="min-h-screen overflow-x-hidden"
-        style={{ backgroundColor: "#020617", color: "#f8fafc" }}
-      >
-        <div aria-hidden className="pointer-events-none fixed inset-0 bg-grid" />
-        {children}
-      </body>
+      <body className="min-h-screen overflow-x-hidden">{children}</body>
     </html>
   );
 }
